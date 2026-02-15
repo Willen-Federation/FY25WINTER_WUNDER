@@ -6,6 +6,7 @@ import { parseItineraryMarkdown } from '@/lib/itinerary'
 import { revalidatePath } from 'next/cache'
 
 export async function saveItineraryAction(day: number, markdown: string) {
+    console.log('[ServerAction] Saving itinerary for day:', day)
     const session = await getSession()
     if (!session) {
         return { error: 'Unauthorized' }
