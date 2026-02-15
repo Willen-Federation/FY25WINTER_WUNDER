@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { useRouter } from 'next/navigation'
+import { useSWRConfig } from 'swr' // Import SWR config hook
 import styles from './itinerary.module.css'
 import { saveItineraryAction } from '@/actions/itinerary'
 import { cn } from '@/lib/utils'
@@ -35,7 +35,7 @@ interface Props {
 }
 
 export function ItineraryClient({ days }: Props) {
-    const router = useRouter()
+    const { mutate } = useSWRConfig() // Get mutate function
     const [activeDay, setActiveDay] = useState(1)
     const currentDayData = days.find(d => d.day === activeDay)
 
@@ -50,14 +50,13 @@ export function ItineraryClient({ days }: Props) {
 
     const handleSave = async (md: string) => {
         setIsSaving(true)
-        console.log('[ItineraryClient] Saving markdown...', md.length)
         const result = await saveItineraryAction(activeDay, md)
-        console.log('[ItineraryClient] Save result:', result)
 
         if (result?.error) {
             alert(`保存に失敗しました: ${result.error}`)
         } else {
-            router.refresh() // Refresh server components to fetch latest data
+            // Trigger SWR revalidation instead of router.refresh()
+            await mutate('/api/itinerary')
         }
         setIsSaving(false)
     }
