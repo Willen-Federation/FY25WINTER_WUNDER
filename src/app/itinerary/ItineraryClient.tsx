@@ -50,8 +50,15 @@ export function ItineraryClient({ days }: Props) {
 
     const handleSave = async (md: string) => {
         setIsSaving(true)
-        await saveItineraryAction(activeDay, md)
-        router.refresh() // Refresh server components to fetch latest data
+        console.log('[ItineraryClient] Saving markdown...', md.length)
+        const result = await saveItineraryAction(activeDay, md)
+        console.log('[ItineraryClient] Save result:', result)
+
+        if (result?.error) {
+            alert(`保存に失敗しました: ${result.error}`)
+        } else {
+            router.refresh() // Refresh server components to fetch latest data
+        }
         setIsSaving(false)
     }
 

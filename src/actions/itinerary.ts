@@ -6,14 +6,23 @@ import { parseItineraryMarkdown } from '@/lib/itinerary'
 import { revalidatePath } from 'next/cache'
 
 export async function saveItineraryAction(day: number, markdown: string) {
+    console.log(`[saveItineraryAction] Starting save for Day ${day}`)
+    console.log(`[saveItineraryAction] Markdown length: ${markdown.length}`)
+
     const session = await getSession()
-    if (!session) return { error: 'Unauthorized' }
+    if (!session) {
+        console.log('[saveItineraryAction] Unauthorized: No session')
+        return { error: 'Unauthorized' }
+    }
+    console.log(`[saveItineraryAction] User: ${session.username}`)
 
     const parsedItems = parseItineraryMarkdown(markdown, day)
+    console.log(`[saveItineraryAction] Parsed ${parsedItems.length} items`)
 
     try {
         await prisma.$transaction(async (tx) => {
             // 1. Upsert ItineraryDay
+            console.log('[saveItineraryAction] Upserting ItineraryDay')
             await tx.itineraryDay.upsert({
                 where: { day },
                 update: {
