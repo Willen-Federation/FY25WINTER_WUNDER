@@ -29,18 +29,19 @@ export default function NextEventTimer({ startTime }: Props) {
         )
     }
 
-    const duration = intervalToDuration({
-        start: now,
-        end: eventTime
-    })
+    const diff = eventTime.getTime() - now.getTime()
+    const isPast = diff < 0
 
-    const isPast = now > eventTime
+    const days = Math.floor(Math.abs(diff) / (1000 * 60 * 60 * 24))
+    const hours = Math.floor((Math.abs(diff) % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60))
+    const minutes = Math.floor((Math.abs(diff) % (1000 * 60 * 60)) / (1000 * 60))
+    const seconds = Math.floor((Math.abs(diff) % (1000 * 60)) / 1000)
 
     const parts = []
-    if (duration.days && duration.days > 0) parts.push(`${duration.days}日`)
-    if (duration.hours && duration.hours > 0) parts.push(`${duration.hours}時間`)
-    if (duration.minutes && duration.minutes > 0) parts.push(`${duration.minutes}分`)
-    parts.push(`${duration.seconds || 0}秒`)
+    if (days > 0) parts.push(`${days}日`)
+    if (hours > 0) parts.push(`${hours}時間`)
+    if (minutes > 0) parts.push(`${minutes}分`)
+    parts.push(`${seconds}秒`)
 
     const countdownText = isPast ? '終了' : `あと ${parts.join('')}`
 
