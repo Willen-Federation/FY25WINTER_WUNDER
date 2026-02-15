@@ -98,13 +98,13 @@ export function ItineraryClient({ days }: Props) {
                 <div className={cn(styles.editorSection, styles.pcOnly)}>
                     <h3>エディタ (Markdown)</h3>
                     <p className={styles.meta}>
-                        記述形式: ## HH:MM [タイトル]<br />
-                        例: ## 12:00 ランチ
+                        記述形式: ## [HH:MM] [タイトル]<br />
+                        例: ## 12:00 ランチ / ## Day 1 Plan
                     </p>
                     <textarea
                         key={activeDay}
                         className={styles.textarea}
-                        defaultValue={days.find(d => d.day === activeDay)?.markdown || ''}
+                        value={markdown}
                         onChange={(e) => setMarkdown(e.target.value)}
                     />
                     <button
@@ -128,7 +128,7 @@ export function ItineraryClient({ days }: Props) {
                         currentDayData.items.map((item) => (
                             <div key={item.id} className={styles.timelineItem} onClick={() => setSelectedItem(item)} style={{ cursor: 'pointer' }}>
                                 <div className={styles.itemTime}>
-                                    {item.startTime ? format(new Date(item.startTime), 'HH:mm') : '??:??'}
+                                    {item.startTime ? format(new Date(item.startTime), 'HH:mm') : '-'}
                                     {item.endTime ? ` - ${format(new Date(item.endTime), 'HH:mm')}` : ''}
                                 </div>
                                 <div className={styles.itemTitle}>{item.title}</div>
