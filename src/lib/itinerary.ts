@@ -23,11 +23,12 @@ export function parseItineraryMarkdown(markdown: string, day: number): ParsedIte
 
     let currentItem: ParsedItem | null = null
 
-    // Regex for "## HH:MM Title" or "## HH:MM-HH:MM Title"
+    // Regex for "## [HH:MM[-HH:MM]] Title"
     // Supports:
     // ## 12:00 Lunch
     // ## 12:00-13:00 Lunch
-    const timeRegex = /^##\s+(\d{1,2}:\d{2})(?:-(\d{1,2}:\d{2}))?\s+(.*)$/
+    // ## Day 1 Plan (no time)
+    const timeRegex = /^##\s+(?:(\d{1,2}:\d{2})(?:-(\d{1,2}:\d{2}))?\s+)?(.*)$/
 
     const baseDate = getTripDate(day)
 
@@ -42,12 +43,6 @@ export function parseItineraryMarkdown(markdown: string, day: number): ParsedIte
 
             const [_, startStr, endStr, title] = match
 
-            // Format date string YYYY-MM-DD
-            // baseDate is 00:00 UTC. formatting it in local time might be risky if server is not UTC/JST.
-            // But assume baseDate is correct "date" object.
-            // Actually, we can just use the raw date string from baseDate.
-
-            // Safer way:
             const dateStr = baseDate.toISOString().split('T')[0]
 
             // Construct ISO string with JST offset
@@ -58,9 +53,12 @@ export function parseItineraryMarkdown(markdown: string, day: number): ParsedIte
                 return `${dateStr}T${h}:${m}:00+09:00`
             }
 
-            const startDate = new Date(formatTime(startStr))
+            let startDate: Date | null = null
             let endDate: Date | null = null
 
+            if (startStr) {
+                startDate = new Date(formatTime(startStr))
+            }
             if (endStr) {
                 endDate = new Date(formatTime(endStr))
             }
@@ -68,7 +66,7 @@ export function parseItineraryMarkdown(markdown: string, day: number): ParsedIte
             currentItem = {
                 startTime: startDate,
                 endTime: endDate,
-                title: title.trim(),
+                title: title ? title.trim() : '', // title capture group is now at index 3
                 content: ''
             }
         } else {
