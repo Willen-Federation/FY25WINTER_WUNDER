@@ -12,6 +12,15 @@ export async function saveItineraryAction(day: number, markdown: string) {
         return { error: 'Unauthorized' }
     }
 
+    // Verify user exists in DB to prevent FK constraint error
+    const user = await prisma.user.findUnique({
+        where: { id: session.id }
+    })
+
+    if (!user) {
+        return { error: 'User record not found. Please log out and log in again.' }
+    }
+
     const parsedItems = parseItineraryMarkdown(markdown, day)
 
     try {
