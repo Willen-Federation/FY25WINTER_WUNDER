@@ -42,12 +42,27 @@ export function parseItineraryMarkdown(markdown: string, day: number): ParsedIte
 
             const [_, startStr, endStr, title] = match
 
-            // Parse dates
-            const startDate = parse(startStr, 'HH:mm', baseDate)
+            // Format date string YYYY-MM-DD
+            // baseDate is 00:00 UTC. formatting it in local time might be risky if server is not UTC/JST.
+            // But assume baseDate is correct "date" object.
+            // Actually, we can just use the raw date string from baseDate.
+
+            // Safer way:
+            const dateStr = baseDate.toISOString().split('T')[0]
+
+            // Construct ISO string with JST offset
+            const formatTime = (timeStr: string) => {
+                const parts = timeStr.split(':')
+                const h = parts[0].padStart(2, '0')
+                const m = parts[1]
+                return `${dateStr}T${h}:${m}:00+09:00`
+            }
+
+            const startDate = new Date(formatTime(startStr))
             let endDate: Date | null = null
 
             if (endStr) {
-                endDate = parse(endStr, 'HH:mm', baseDate)
+                endDate = new Date(formatTime(endStr))
             }
 
             currentItem = {

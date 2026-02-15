@@ -1,6 +1,7 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
+import { useRouter } from 'next/navigation'
 import styles from './itinerary.module.css'
 import { saveItineraryAction } from '@/actions/itinerary'
 import { cn } from '@/lib/utils'
@@ -8,6 +9,7 @@ import { format } from 'date-fns'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { Printer } from 'lucide-react'
+import LoadingIndicator from '@/components/LoadingIndicator' // Import loading indicator
 
 interface ItineraryItemProps {
     id: string
@@ -32,30 +34,31 @@ interface Props {
 }
 
 export function ItineraryClient({ days }: Props) {
+    const router = useRouter()
     const [activeDay, setActiveDay] = useState(1)
     const currentDayData = days.find(d => d.day === activeDay)
 
     const [markdown, setMarkdown] = useState(currentDayData?.markdown || '')
 
-    // Sync state when switching days
-    // But wait, if we switch days, 'markdown' state holds the OLD day's markdown if we don't reset it?
-    // We should key the textarea on activeDay OR use useEffect.
-    // Using key is cleaner.
+    // Sync state when switching days or when data refreshes from server
+    useEffect(() => {
+        setMarkdown(currentDayData?.markdown || '')
+    }, [currentDayData, activeDay])
 
     const [isSaving, setIsSaving] = useState(false)
 
     const handleSave = async (md: string) => {
         setIsSaving(true)
         await saveItineraryAction(activeDay, md)
+        router.refresh() // Refresh server components to fetch latest data
         setIsSaving(false)
     }
 
     const [selectedItem, setSelectedItem] = useState<ItineraryItemProps | null>(null)
 
-
-
     return (
         <div>
+            {isSaving && <LoadingIndicator />}
             <div className="print-hide" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 20, marginBottom: 30 }}>
                 <div className={styles.tabs} style={{ marginBottom: 0 }}>
                     {[1, 2, 3].map(d => (
