@@ -6,6 +6,7 @@ import styles from './itinerary.module.css'
 import { saveItineraryAction } from '@/actions/itinerary'
 import { cn } from '@/lib/utils'
 import { format } from 'date-fns'
+import { getTripDate } from '@/lib/itinerary'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { Printer } from 'lucide-react'
@@ -61,19 +62,23 @@ export function ItineraryClient({ days }: Props) {
             {isSaving && <LoadingIndicator />}
             <div className="print-hide" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 20, marginBottom: 30 }}>
                 <div className={styles.tabs} style={{ marginBottom: 0 }}>
-                    {[1, 2, 3].map(d => (
-                        <button
-                            key={d}
-                            className={cn(styles.tab, activeDay === d && styles.active)}
-                            onClick={() => {
-                                setActiveDay(d)
-                                const dData = days.find(day => day.day === d)
-                                setMarkdown(dData?.markdown || '')
-                            }}
-                        >
-                            Day {d}
-                        </button>
-                    ))}
+                    {[1, 2, 3].map(d => {
+                        const date = getTripDate(d)
+                        const dateStr = format(date, 'M/d')
+                        return (
+                            <button
+                                key={d}
+                                className={cn(styles.tab, activeDay === d && styles.active)}
+                                onClick={() => {
+                                    setActiveDay(d)
+                                    const dData = days.find(day => day.day === d)
+                                    setMarkdown(dData?.markdown || '')
+                                }}
+                            >
+                                Day {d} <span style={{ fontSize: '0.8em', marginLeft: 4 }}>({dateStr})</span>
+                            </button>
+                        )
+                    })}
                 </div>
                 <button
                     onClick={() => window.print()}

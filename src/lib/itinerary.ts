@@ -1,7 +1,7 @@
 
 import { addDays, parse, set } from 'date-fns'
 
-const TRIP_START_DATE = process.env.TRIP_START_DATE || '2026-02-14'
+const TRIP_START_DATE = process.env.TRIP_START_DATE || '2026-03-17'
 
 export interface ParsedItem {
     startTime: Date | null
