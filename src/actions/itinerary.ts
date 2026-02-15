@@ -53,8 +53,8 @@ export async function saveItineraryAction(day: number, markdown: string) {
         revalidatePath('/itinerary')
         revalidatePath('/')
         return { success: true }
-    } catch (err) {
-        console.error(err)
-        return { error: 'Failed to save' }
+    } catch (err: any) {
+        console.error('[saveItineraryAction] Error:', err)
+        return { error: `Failed to save: ${err.message || JSON.stringify(err)}` }
     }
 }
