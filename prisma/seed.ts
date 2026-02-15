@@ -104,7 +104,41 @@ async function main() {
     console.log({ expense1, expense2, expense3 })
 
     // 3. Create Itinerary Days & Items
-    const days = [1, 2, 3]
+    // 3. Create Itinerary Days & Items
+    // Day 1: 3/17
+    // Day 2: 3/18
+    // Day 3: 3/19
+    const day1Markdown = `## 6:00 集合
+羽田空港第一ターミナル JAL999`
+
+    await prisma.itineraryDay.upsert({
+        where: { day: 1 },
+        update: { markdown: day1Markdown },
+        create: {
+            day: 1,
+            markdown: day1Markdown,
+        },
+    })
+
+    // Clear existing items for day 1 to avoid dupes if re-seeding
+    await prisma.itineraryItem.deleteMany({ where: { day: 1 } })
+
+    // Add items for Day 1
+    // 6:00 JST = previous day 21:00 UTC
+    // Day 1 is 2026-03-17
+    await prisma.itineraryItem.create({
+        data: {
+            day: 1,
+            // 2026-03-17 06:00:00 JST -> 2026-03-16 21:00:00 UTC
+            startTime: new Date('2026-03-16T21:00:00Z'),
+            endTime: null,
+            title: '集合',
+            content: '羽田空港第一ターミナル JAL999',
+            order: 0
+        }
+    })
+
+    const days = [2, 3]
     for (const day of days) {
         await prisma.itineraryDay.upsert({
             where: { day },
@@ -115,29 +149,6 @@ async function main() {
             },
         })
     }
-
-    // Add items to Day 1
-    await prisma.itineraryItem.create({
-        data: {
-            day: 1,
-            startTime: new Date('2025-02-14T09:00:00'),
-            endTime: new Date('2025-02-14T12:00:00'),
-            title: 'Morning Meeting',
-            content: 'Discuss project roadmap',
-            order: 1
-        }
-    })
-
-    await prisma.itineraryItem.create({
-        data: {
-            day: 1,
-            startTime: new Date('2025-02-14T13:00:00'),
-            endTime: new Date('2025-02-14T17:00:00'),
-            title: 'Development Session',
-            content: 'Coding the core features',
-            order: 2
-        }
-    })
 
     console.log('Seeding finished.')
 }
